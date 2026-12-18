@@ -1,0 +1,6 @@
+#pragma once
+// Copy locally to admin_config.h; set unique credentials.
+// Do not commit or upload the private copy.
+#error "Configure your private administrator settings before building"
+#define ADMIN_USER "YOUR_LOCAL_ADMIN_USERNAME"
+#define ADMIN_PASS "YOUR_UNIQUE_LOCAL_ADMIN_PASSWORD"

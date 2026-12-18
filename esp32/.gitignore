@@ -1,0 +1,6 @@
+.pio
+include/wifi_config.h
+
+/certs/server.key
+
+/include/admin_config.h

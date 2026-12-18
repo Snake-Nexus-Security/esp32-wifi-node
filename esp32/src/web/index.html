@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>404 // Snake Nexus</title>
+<style>
+:root {
+    --accent: #00ff88;
+    --cyan: #00d9ff;
+    --bg: #05090d;
+    --panel: #0a131b;
+    --border: #203c42;
+    --text: #b5c9ce;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px monospace;
+}
+header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+h1 {
+    margin: 0;
+    color: var(--accent);
+    text-shadow: 0 0 18px var(--accent);
+    font-size: clamp(22px,4vw,36px);
+}
+h2 {
+    color: var(--cyan);
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+small { opacity: .7; }
+nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 16px;
+}
+button, select, input {
+    font: inherit;
+    background: var(--panel);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 5px;
+}
+button { cursor: pointer; }
+button:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+}
+main { padding: 16px; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 12px;
+}
+.split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,400px),1fr));
+    gap: 12px;
+}
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 12px;
+}
+.metric {
+    color: var(--accent);
+    font-size: 30px;
+    margin: 14px 0;
+}
+.bar {
+    height: 8px;
+    background: #203039;
+    border-radius: 5px;
+    overflow: hidden;
+}
+.bar div {
+    background: var(--accent);
+    height: 100%;
+    transition: width .4s;
+}
+#terminal {
+    background: #020605;
+    color: var(--accent);
+    height: 280px;
+    overflow: auto;
+    white-space: pre-wrap;
+    padding: 16px;
+    line-height: 1.6;
+}
+.command {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+.command input { flex: 1; min-width: 0; }
+canvas { width: 100%; height: 220px; }
+input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+}
+.hidden { display: none; }
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+footer {
+    padding: 18px;
+    opacity: .6;
+    text-align: center;
+}
+#connection { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>404 // SNAKE NEXUS</h1>
+<p>NETWORK COMMAND CENTER // V1.0</p>
+</div>
+<div id="connection">CONNECTING...</div>
+</header>
+
+<nav>
+<button onclick="show('overview')">OVERVIEW</button>
+<button onclick="show('antenna')">ANTENNA</button>
+<button onclick="show('console')">TERMINAL</button>
+<button onclick="show('hardware')">HARDWARE</button>
+<button onclick="show('security')">SECURITY</button>
+<button onclick="show('settings')">SETTINGS</button>
+<button onclick="fullscreen()">FULLSCREEN</button>
+</nav>
+
+<main>
+<section id="overview">
+<div class="grid">
+<div class="panel">
+<h2>UPLINK SIGNAL</h2>
+<div class="metric" id="rssi">--</div>
+<div class="bar"><div id="signalbar"></div></div>
+</div>
+<div class="panel">
+<h2>CONNECTED CLIENTS</h2>
+<div class="metric" id="clients">--</div>
+<small>MAXIMUM: 4</small>
+</div>
+<div class="panel">
+<h2>FREE HEAP</h2>
+<div class="metric" id="heap">--</div>
+<small>LIVE MEMORY</small>
+</div>
+<div class="panel">
+<h2>SYSTEM UPTIME</h2>
+<div class="metric" id="uptime">--</div>
+<small>ESP32 CONTROLLER</small>
+</div>
+</div>
+
+<div class="split">
+<div class="panel">
+<h2>LIVE SIGNAL HISTORY</h2>
+<canvas id="graph" width="600" height="220"></canvas>
+<small>RSSI // LAST 60 SAMPLES</small>
+</div>
+<div class="panel">
+<h2>NETWORK INFORMATION</h2>
+<div class="row"><span>Gateway</span><span>192.168.4.1</span></div>
+<div class="row"><span>Mode</span><span>AP + STA</span></div>
+<div class="row"><span>Wi-Fi protection</span><span>WPA2</span></div>
+<div class="row"><span>Uplink</span><span id="uplink">--</span></div>
+<div class="row"><span>Transport</span><span>HTTPS</span></div>
+</div>
+</div>
+</section>
+
+<section id="antenna" class="hidden">
+<div class="panel">
+<h2>ANTENNA POSITIONING SYSTEM</h2>
+<canvas id="radar" width="600" height="220"></canvas>
+<div class="metric" id="anglevalue">90°</div>
+<input type="range" min="30" max="150" value="90"
+oninput="previewAngle(Number(this.value))">
+
+<p>PHYSICAL ANTENNA CONTROL</p>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button onclick="moveServo(30)">30°</button>
+    <button onclick="moveServo(60)">60°</button>
+    <button onclick="moveServo(90)">CENTER</button>
+    <button onclick="moveServo(120)">120°</button>
+    <button onclick="moveServo(150)">150°</button>
+    <button onclick="moveServo(angle)">MOVE TO ANGLE</button>
+</div>
+
+<p id="servoStatus">CONTROLLER READY</p>
+<p id="servoPosition">Commanded position: unknown</p>
+
+
+</div>
+</section>
+
+<section id="console" class="hidden">
+<div class="panel">
+<h2>NEXUS DIAGNOSTIC TERMINAL</h2>
+<div id="terminal"></div>
+<div class="command">
+<span>nexus:~$</span>
+<input id="cmd" placeholder="Type help"
+autocomplete="off" spellcheck="false">
+<button onclick="command()">RUN</button>
+</div>
+</div>
+</section>
+
+<section id="hardware" class="hidden">
+<div class="panel">
+<h2>HARDWARE INFORMATION</h2>
+<div class="row"><span>Primary MCU</span><span>ESP32-WROOM-32U</span></div>
+<div class="row"><span>Secondary MCU</span><span>ATmega328P</span></div>
+<div class="row"><span>Physical flash</span><span>4 MB</span></div>
+<div class="row"><span>Target application partition</span><span>3 MB</span></div>
+<div class="row"><span>Display</span><span>128 x 160 TFT</span></div>
+<div class="row"><span>Antenna UART</span><span>9600 baud</span></div>
+</div>
+</section>
+
+<section id="security" class="hidden">
+<div class="panel">
+<h2>SECURITY CONTROL CENTER</h2>
+<div class="row"><span>Transport</span><span>HTTPS</span></div>
+<div class="row"><span>Certificate</span><span>ECDSA P-256</span></div>
+<div class="row"><span>Authentication</span><span>HTTP Basic</span></div>
+<div class="row"><span>Access policy</span><span>Local AP addresses</span></div>
+<div class="row"><span>Terminal</span><span>Restricted diagnostics</span></div>
+<div class="row"><span>Session expiration</span><span>Pending</span></div>
+<p>Trust the device certificate before entering credentials.</p>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="panel">
+<h2>INTERFACE PERSONALIZATION</h2>
+<select onchange="theme(this.value)">
+<option value="#00ff88">Matrix Green</option>
+<option value="#ff43dc">Cyberpunk Purple</option>
+<option value="#00d9ff">Ice Blue</option>
+<option value="#ff4545">Red Alert</option>
+<option value="#ffb000">Amber Terminal</option>
+</select>
+<p>Changes affect this browser only.</p>
+</div>
+</section>
+</main>
+
+<footer>404 // SNAKE NEXUS SECURITY // LOCAL SYSTEM</footer>
+
+<script>
+let state = null;
+let history = [];
+let angle = 90;
+
+const $ = id => document.getElementById(id);
+
+function show(id) {
+    document.querySelectorAll('main section').forEach(s =>
+        s.classList.toggle('hidden',s.id !== id));
+    drawGraph();
+    drawRadar();
+}
+
+function theme(color) {
+    document.documentElement.style.setProperty('--accent',color);
+    drawGraph();
+    drawRadar();
+}
+
+function fullscreen() {
+    if(document.fullscreenElement)
+        document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)
+        document.documentElement.requestFullscreen().catch(()=>{});
+}
+
+function log(message) {
+    const t = $('terminal');
+    t.textContent += message + '\n';
+    if(t.textContent.length > 16000)
+        t.textContent = t.textContent.slice(-12000);
+    t.scrollTop = t.scrollHeight;
+}
+
+function formatTime(seconds) {
+    return [Math.floor(seconds/3600),
+        Math.floor(seconds%3600/60),
+        seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+
+async function refresh() {
+    try {
+        const response = await fetch('/api/status',{
+            cache:'no-store'
+        });
+        if(!response.ok) throw Error('HTTP '+response.status);
+
+        state = await response.json();
+
+        $('connection').textContent = '● CONTROLLER ONLINE';
+        $('rssi').textContent = state.online ?
+            state.rssi+' dBm' : 'OFFLINE';
+        $('clients').textContent = state.clients;
+        $('heap').textContent = (state.heap/1024).toFixed(1)+' KB';
+        $('uptime').textContent = formatTime(state.uptime);
+        $('uplink').textContent = state.online ? 'CONNECTED':'OFFLINE';
+
+        $('signalbar').style.width = state.online ?
+            Math.max(0,Math.min(100,(state.rssi+100)*100/70))+'%' : '0%';
+
+        history.push(state.online ? state.rssi : null);
+        if(history.length>60) history.shift();
+        drawGraph();
+    } catch(e) {
+        $('connection').textContent = 'CONNECTION LOST';
+    } finally {
+        setTimeout(refresh,2000);
+    }
+}
+
+function drawGraph() {
+    const c=$('graph'),x=c.getContext('2d');
+    x.clearRect(0,0,600,220);
+    x.font='12px monospace';
+
+    for(let db=-100;db<=-20;db+=20) {
+        let y=10+(-20-db)*2.4;
+        x.strokeStyle='#203c42';
+        x.beginPath();
+        x.moveTo(45,y);
+        x.lineTo(590,y);
+        x.stroke();
+        x.fillStyle='#789a9a';
+        x.fillText(db,4,y+4);
+    }
+
+    x.strokeStyle=getComputedStyle(document.documentElement)
+        .getPropertyValue('--accent').trim();
+    x.lineWidth=2;
+    x.beginPath();
+
+    let started=false;
+    history.forEach((v,i)=>{
+        if(v===null) { started=false; return; }
+        let px=45+i*545/59;
+        let py=10+(-20-Math.max(-100,Math.min(-20,v)))*2.4;
+        if(!started) { x.moveTo(px,py); started=true; }
+        else x.lineTo(px,py);
+    });
+    x.stroke();
+}
+
+function previewAngle(a) {
+    angle=a;
+    $('anglevalue').textContent=a+'°';
+    drawRadar();
+}
+
+function drawRadar() {
+    const x=$('radar').getContext('2d');
+    x.clearRect(0,0,600,220);
+    x.strokeStyle='#203c42';
+    x.lineWidth=1;
+
+    for(let r=45;r<=180;r+=45) {
+        x.beginPath();
+        x.arc(300,205,r,Math.PI,2*Math.PI);
+        x.stroke();
+    }
+
+    for(let a=0;a<=180;a+=30) {
+        let r=a*Math.PI/180;
+        x.beginPath();
+        x.moveTo(300,205);
+        x.lineTo(300-180*Math.cos(r),205-180*Math.sin(r));
+        x.stroke();
+    }
+
+    let r=angle*Math.PI/180;
+    x.strokeStyle=getComputedStyle(document.documentElement)
+        .getPropertyValue('--accent').trim();
+    x.lineWidth=3;
+    x.beginPath();
+    x.moveTo(300,205);
+    x.lineTo(300-180*Math.cos(r),205-180*Math.sin(r));
+    x.stroke();
+}
+
+function command() {
+    const input=$('cmd');
+    const cmd=input.value.trim().toLowerCase();
+    input.value='';
+    if(!cmd) return;
+
+    log('nexus:~$ '+cmd);
+
+    if(cmd==='clear') { $('terminal').textContent=''; return; }
+    if(cmd==='help') {
+        log('help status wifi heap clients uptime version clear');
+        return;
+    }
+    if(cmd==='version') { log('Snake Nexus Command Center V1.0'); return; }
+    if(!state) { log('Telemetry unavailable'); return; }
+
+    switch(cmd) {
+        case 'status': log(JSON.stringify(state,null,2)); break;
+        case 'wifi': log(state.online ?
+            'RSSI: '+state.rssi+' dBm':'Uplink offline'); break;
+        case 'heap': log(state.heap+' bytes free'); break;
+        case 'clients': log(state.clients+' connected clients'); break;
+        case 'uptime': log(formatTime(state.uptime)); break;
+        default: log('Unknown diagnostic command');
+    }
+}
+
+$('cmd').addEventListener('keydown',e=>{
+    if(e.key==='Enter') command();
+});
+
+log('[BOOT] Snake Nexus Command Center');
+log('[SYS] Diagnostic terminal initialized');
+log('[SYS] Type help for available commands');
+
+drawRadar();
+refresh();
+</script>
+
+<script>
+let servoBusy = false;
+
+async function moveServo(target) {
+    if (servoBusy) return;
+
+    servoBusy = true;
+    previewAngle(target);
+
+    const status = document.getElementById("servoStatus");
+    status.textContent = "TRANSMITTING COMMAND...";
+
+    try {
+        const response = await fetch("/api/antenna", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain",
+                "X-Nexus-Control": "1"
+            },
+            body: String(target),
+            cache: "no-store"
+        });
+
+        if (!response.ok)
+            throw new Error(await response.text());
+
+        const result = await response.json();
+
+        document.getElementById("servoPosition").textContent =
+            "Commanded position: " + result.commanded_angle + "°";
+
+        status.textContent = "COMMAND ACCEPTED // SETTLING";
+
+        await new Promise(resolve => setTimeout(resolve, 3000));
+
+        status.textContent = "CONTROLLER READY";
+    } catch (error) {
+        status.textContent = "ERROR: " + error.message;
+    } finally {
+        servoBusy = false;
+    }
+}
+</script>
+</body>
+</html>

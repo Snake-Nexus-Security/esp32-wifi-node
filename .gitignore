@@ -1,0 +1,25 @@
+# Local credentials and device identities
+**/include/wifi_config.h
+**/include/admin_config.h
+**/certs/*
+!**/certs/README.md
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+# Generated build state
+.pio/
+build/
+**/sdkconfig.nexus_wifi_node
+**/sdkconfig.old
+*.bin
+*.elf
+*.hex
+*.map
+*.log
+__pycache__/
+.venv/
+.vscode/
+.idea/

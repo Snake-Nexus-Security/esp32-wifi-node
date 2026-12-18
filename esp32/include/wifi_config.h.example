@@ -1,0 +1,8 @@
+#pragma once
+// Copy locally to wifi_config.h, then replace these placeholders.
+// Do not commit or upload the private copy.
+#error "Configure your private Wi-Fi settings before building"
+#define ROUTER_SSID "YOUR_PRIVATE_ROUTER_SSID"
+#define ROUTER_PASS "YOUR_PRIVATE_ROUTER_PASSWORD"
+#define AP_SSID "YOUR_LOCAL_NODE_NAME"
+#define AP_PASS "YOUR_UNIQUE_LOCAL_AP_PASSWORD"
